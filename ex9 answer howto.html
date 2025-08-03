@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Exercise: รายงานยอดขายพนักงาน</title>
+  <style>
+    body {
+      font-family: "IBM Plex Mono", monospace;
+      background-color: #0f0f1a;
+      color: #cdd6f4;
+      padding: 2rem;
+    }
+    .title {
+      background: #89b4fa;
+      color: #1e1e2e;
+      font-weight: bold;
+      padding: 1rem;
+      font-size: 1.5rem;
+      border-radius: 10px 10px 0 0;
+    }
+    .section {
+      background: #1e1e2e;
+      border-radius: 0 0 10px 10px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .box {
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    .box.problem { background: #181825; border-left: 5px solid #f9e2af; }
+    .box.steps { background: #1e1e2e; border-left: 5px solid #cba6fa; }
+    .step { margin-left: 1rem; }
+    .code-editor {
+      background: #1e1e2e;
+      border: 1px solid #45475a;
+      border-radius: 10px;
+      padding: 1rem;
+      color: #cdd6f4;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .run-button {
+      background: linear-gradient(to right, #a6e3a1, #94e2d5);
+      border: none;
+      padding: 0.5rem 1.2rem;
+      font-weight: bold;
+      font-size: 1rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+      cursor: pointer;
+      color: #1e1e2e;
+      float: right;
+    }
+    .output {
+      background: #11111b;
+      color: #a6e3a1;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 10px;
+      border: 1px solid #89b4fa;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<div class="title">Exercise: รายงานยอดขายพนักงาน</div>
+<div class="section">
+  <div class="box problem">
+    <strong>📌 โจทย์:</strong><br>
+    จากข้อมูลพนักงานขาย <code>salesRecords</code><br>
+    ให้กรองพนักงานที่ขายได้มากกว่า 10 ชิ้น<br>
+    แล้วคำนวณรายได้ (units × price) และแสดงผลแบบทศนิยม 2 ตำแหน่ง<br>
+    สุดท้ายให้รวมรายได้ของทุกคนและแสดงผลรวม
+  </div>
+
+  <div class="box steps">
+    <strong>📝 วิธีทำทีละขั้น:</strong>
+    <div class="step">➊ กรองเฉพาะพนักงานที่ขายเกิน 10 ชิ้นด้วย <code>.filter()</code></div>
+    <div class="step">➋ คำนวณรายได้แต่ละคน: <code>unitsSold × pricePerUnit</code></div>
+    <div class="step">➌ แสดงรายได้แต่ละคนแบบ <code>.toFixed(2)</code></div>
+    <div class="step">➍ รวมรายได้ทั้งหมดด้วย <code>.reduce()</code> แล้วใช้ <code>.toFixed(2)</code></div>
+  </div>
+
+  <div class="box" style="background:#1e1e2e; border: 1px solid #585b70;">
+    <strong>💻 Code Editor</strong>
+    <button class="run-button" onclick="runSales()">▶ Run Code</button>
+    <div class="code-editor">// ข้อมูลพนักงานขาย: แต่ละคนมีชื่อ, จำนวนสินค้าที่ขายได้ และราคาต่อชิ้น
+const salesRecords = [
+  { name: "Anna", unitsSold: 8, pricePerUnit: 199.99 },
+  { name: "Ben", unitsSold: 15, pricePerUnit: 150.00 },
+  { name: "Cara", unitsSold: 12, pricePerUnit: 249.50 },
+  { name: "Dan", unitsSold: 5, pricePerUnit: 199.99 },
+  { name: "Eve", unitsSold: 20, pricePerUnit: 100.25 }
+];
+
+// ➊ กรองพนักงานที่ขายได้มากกว่า 10 ชิ้น
+// เราใช้ .filter() เพื่อคัดเอาเฉพาะคนที่ unitsSold > 10 เท่านั้น
+const activeSellers = salesRecords.filter(p => p.unitsSold > 10);
+
+// ➋ คำนวณรายได้ของแต่ละคน (unitsSold * pricePerUnit)
+// แล้วใช้ .toFixed(2) เพื่อปัดเศษให้เหลือ 2 ตำแหน่งทศนิยม และแปลงเป็น string
+const sellersIncome = activeSellers.map(p => {
+  return {
+    name: p.name,
+    income: (p.unitsSold * p.pricePerUnit).toFixed(2) // คืนค่าเป็น string เช่น "2250.00"
+  };
+});
+
+// ➌ รวมรายได้ทั้งหมดของพนักงานที่ผ่านเงื่อนไข
+// เราใช้ .reduce() ในการบวกทีละคน และแปลง income จาก string → number ด้วย parseFloat
+// สุดท้ายใช้ .toFixed(2) เพื่อแสดงทศนิยมแบบสวยงาม
+const totalIncome = sellersIncome
+  .reduce((sum, p) => sum + parseFloat(p.income), 0)
+  .toFixed(2);
+
+// ➍ แสดงผล: รายได้แต่ละคน และรวมทั้งหมด
+sellersIncome.forEach(p => console.log(`${p.name}: ${p.income}`));
+console.log("รวมรายได้ทั้งหมด:", totalIncome);</div>
+    <div class="output" id="salesResult">
+✨ ผลลัพธ์\n\nกดปุ่ม Run Code เพื่อดูผลลัพธ์
+    </div>
+  </div>
+</div>
+
+<script>
+function runSales() {
+  const salesRecords = [
+    { name: "Anna", unitsSold: 8, pricePerUnit: 199.99 },
+    { name: "Ben", unitsSold: 15, pricePerUnit: 150.00 },
+    { name: "Cara", unitsSold: 12, pricePerUnit: 249.50 },
+    { name: "Dan", unitsSold: 5, pricePerUnit: 199.99 },
+    { name: "Eve", unitsSold: 20, pricePerUnit: 100.25 }
+  ];
+
+  const activeSellers = salesRecords.filter(p => p.unitsSold > 10);
+
+  const sellersIncome = activeSellers.map(p => {
+    return {
+      name: p.name,
+      income: (p.unitsSold * p.pricePerUnit).toFixed(2)
+    };
+  });
+
+  const totalIncome = sellersIncome
+    .reduce((sum, p) => sum + parseFloat(p.income), 0)
+    .toFixed(2);
+
+  let result = "✅ รายงานพนักงานที่ขายได้มากกว่า 10 ชิ้น\n\n";
+  sellersIncome.forEach(p => result += `${p.name}: ${p.income}\n`);
+  result += `\nรวมรายได้ทั้งหมด: ${totalIncome}`;
+
+  document.getElementById("salesResult").innerText = result;
+}
+</script>
+
+</body>
+</html>

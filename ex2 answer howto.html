@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การหา Rating สูงสุด</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #4a5568;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        h2 {
+            color: #2d3748;
+            border-left: 4px solid #f56565;
+            padding-left: 15px;
+            margin-top: 30px;
+        }
+        .step {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+        .highlight {
+            background: #ffd700;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #333;
+            font-weight: bold;
+        }
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .products-table th, .products-table td {
+            border: 1px solid #cbd5e0;
+            padding: 12px;
+            text-align: center;
+        }
+        .products-table th {
+            background: #f56565;
+            color: white;
+        }
+        .max-rating {
+            background: #c6f6d5;
+            font-weight: bold;
+        }
+        .btn {
+            background: #f56565;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+        }
+        .demo-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #fff5f5;
+            border-radius: 8px;
+            border: 2px solid #f56565;
+        }
+        .comparison-box {
+            background: #e6fffa;
+            border: 2px solid #38b2ac;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .warning-box {
+            background: #fef5e7;
+            border: 2px solid #f6ad55;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .iteration {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .current-values {
+            background: #e6f3ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .pattern-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⭐ การหา Rating สูงสุดในผลิตภัณฑ์</h1>
+
+        <h2>📋 โจทย์</h2>
+        <div class="step">
+            <p><strong>ให้:</strong> Array ของผลิตภัณฑ์ที่มี name, price, และ rating</p>
+            <p><strong>ต้องการ:</strong> หาผลิตภัณฑ์ที่มี rating สูงสุด และแสดงทั้งชื่อและ rating</p>
+            <div class="code-block">
+const products = [
+  { name: "Laptop", price: 25000, rating: 4.5 },
+  { name: "Mouse", price: 500, rating: 4.8 },
+  { name: "Keyboard", price: 1500, rating: 4.2 }
+];
+            </div>
+        </div>
+
+        <h2>📊 ข้อมูลผลิตภัณฑ์</h2>
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>ชื่อสินค้า</th>
+                    <th>ราคา</th>
+                    <th>Rating</th>
+                    <th>ผลลัพธ์</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Laptop</td>
+                    <td>25,000</td>
+                    <td>4.5</td>
+                    <td>-</td>
+                </tr>
+                <tr class="max-rating">
+                    <td>Mouse</td>
+                    <td>500</td>
+                    <td>4.8</td>
+                    <td>🏆 สูงสุด!</td>
+                </tr>
+                <tr>
+                    <td>Keyboard</td>
+                    <td>1,500</td>
+                    <td>4.2</td>
+                    <td>-</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pattern-box">
+            <h3>🎯 รูปแบบการหาค่าสูงสุด (Max Pattern)</h3>
+            <div class="code-block">
+// Pattern สำหรับหาค่าสูงสุด
+let maxValue = array[0].property;     // เริ่มต้นด้วยตัวแรก
+let maxItem = array[0].name;          // เก็บชื่อของตัวที่สูงสุด
+
+for (let i = 1; i < array.length; i++) {  // เริ่มจาก index 1
+  if (array[i].property > maxValue) {     // เปรียบเทียบ
+    maxValue = array[i].property;         // อัพเดทค่าสูงสุด
+    maxItem = array[i].name;              // อัพเดทชื่อ
+  }
+}
+            </div>
+        </div>
+
+        <h2>💡 วิธีคิดทีละขั้นตอน</h2>
+
+        <div class="step">
+            <h3>ขั้นตอนที่ 1: ตั้งค่าเริ่มต้น</h3>
+            <p>เริ่มต้นด้วยการ<span class="highlight">สมมุติว่าตัวแรกเป็นค่าสูงสุด</span></p>
+            <div class="code-block">
+let maxRating = products[0].rating;  // 4.5 (Laptop)
+let maxName = products[0].name;      // "Laptop"
+            </div>
+            <div class="current-values">
+                ตอนนี้: maxRating = 4.5, maxName = "Laptop"
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>ขั้นตอนที่ 2: เปรียบเทียบกับตัวถัดไป</h3>
+            <p>ใช้ for loop เริ่มจาก <span class="highlight">index 1</span> (เพราะ index 0 เป็นค่าเริ่มต้นแล้ว)</p>
+            <div class="code-block">
+for (let i = 1; i < products.length; i++) {
+  if (products[i].rating > maxRating) {
+    maxRating = products[i].rating;
+    maxName = products[i].name;
+  }
+}
+            </div>
+        </div>
+
+        <h2>🔍 การทำงานทีละรอบ</h2>
+        <div class="demo-section">
+            <button class="btn" onclick="runStepByStep()">👣 ดูการทำงานทีละขั้นตอน</button>
+            <button class="btn" onclick="runComplete()">🚀 ดูผลลัพธ์สุดท้าย</button>
+            
+            <div id="step-details" style="display:none;">
+                <h3>📝 การทำงานทีละรอบ:</h3>
+                <div id="iterations"></div>
+            </div>
+
+            <div id="final-result" style="display:none;">
+                <h3>🎉 ผลลัพธ์สุดท้าย:</h3>
+                <div class="comparison-box" id="result-display"></div>
+            </div>
+        </div>
+
+        <h2>✅ คำตอบที่สมบูรณ์</h2>
+        <div class="code-block">
+const products = [
+  { name: "Laptop", price: 25000, rating: 4.5 },
+  { name: "Mouse", price: 500, rating: 4.8 },
+  { name: "Keyboard", price: 1500, rating: 4.2 }
+];
+
+// หาผลิตภัณฑ์ที่มี rating สูงสุด
+let maxRating = products[0].rating;
+let maxName = products[0].name;
+
+for (let i = 1; i < products.length; i++) {
+  if (products[i].rating > maxRating) {
+    maxRating = products[i].rating;
+    maxName = products[i].name;
+  }
+}
+
+console.log(`ผลิตภัณฑ์ที่มี rating สูงสุดคือ ${maxName} ด้วย rating ${maxRating}`);
+// ผลลัพธ์: ผลิตภัณฑ์ที่มี rating สูงสุดคือ Mouse ด้วย rating 4.8
+        </div>
+
+        <h2>🎯 จุดสำคัญที่ต้องจำ</h2>
+        <div class="warning-box">
+            <h3>⚠️ ข้อผิดพลาดที่มักเกิด:</h3>
+            <ul>
+                <li><strong>เริ่ม loop จาก i = 0:</strong> จะเปรียบเทียบตัวแรกกับตัวเอง (ไม่ผิด แต่เสียเวลา)</li>
+                <li><strong>ลืมอัพเดท maxName:</strong> จะได้แค่ rating แต่ไม่รู้ว่าเป็นสินค้าอะไร</li>
+                <li><strong>ใช้ >= แทน >:</strong> ถ้ามี rating เท่ากันจะเลือกตัวหลัง (อาจไม่ต้องการ)</li>
+            </ul>
+        </div>
+
+        <div class="comparison-box">
+            <h3>✅ สิ่งที่ถูกต้อง:</h3>
+            <ul>
+                <li><span class="highlight">เริ่ม loop จาก i = 1</span> - ประหยัดเวลา</li>
+                <li><span class="highlight">เก็บทั้ง rating และ name</span> - ได้ข้อมูลครบถ้วน</li>
+                <li><span class="highlight">ใช้ > สำหรับ "มากกว่า"</span> - เลือกตัวแรกที่เจอถ้าเท่ากัน</li>
+                <li><span class="highlight">ตั้งค่าเริ่มต้นจาก products[0]</span> - มั่นใจว่ามีข้อมูล</li>
+            </ul>
+        </div>
+
+        <h2>🔄 รูปแบบอื่นๆ ที่ใช้ได้</h2>
+        <div class="step">
+            <h3>1. หาค่าต่ำสุด (Minimum)</h3>
+            <div class="code-block">
+// เปลี่ยนจาก > เป็น <
+if (products[i].rating < minRating) {
+  minRating = products[i].rating;
+  minName = products[i].name;
+}
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>2. หาราคาแพงสุด</h3>
+            <div class="code-block">
+// เปลี่ยนจาก rating เป็น price
+let maxPrice = products[0].price;
+let maxName = products[0].name;
+
+for (let i = 1; i < products.length; i++) {
+  if (products[i].price > maxPrice) {
+    maxPrice = products[i].price;
+    maxName = products[i].name;
+  }
+}
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>3. เก็บทั้ง object</h3>
+            <div class="code-block">
+// เก็บทั้ง object แทนที่จะเก็บแค่บางส่วน
+let maxProduct = products[0];
+
+for (let i = 1; i < products.length; i++) {
+  if (products[i].rating > maxProduct.rating) {
+    maxProduct = products[i];
+  }
+}
+
+console.log(`สินค้าที่ดีที่สุดคือ ${maxProduct.name} 
+            ราคา ${maxProduct.price} 
+            rating ${maxProduct.rating}`);
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runStepByStep() {
+            const products = [
+                { name: "Laptop", price: 25000, rating: 4.5 },
+                { name: "Mouse", price: 500, rating: 4.8 },
+                { name: "Keyboard", price: 1500, rating: 4.2 }
+            ];
+
+            let maxRating = products[0].rating;
+            let maxName = products[0].name;
+            
+            let iterations = '';
+            
+            // แสดงค่าเริ่มต้น
+            iterations += `<div class="iteration">`;
+            iterations += `<h4>🏁 ค่าเริ่มต้น:</h4>`;
+            iterations += `<p>maxRating = ${maxRating} (${products[0].name})</p>`;
+            iterations += `<p>maxName = "${maxName}"</p>`;
+            iterations += `</div>`;
+
+            // วนลูป
+            for (let i = 1; i < products.length; i++) {
+                iterations += `<div class="iteration">`;
+                iterations += `<h4>🔄 รอบที่ ${i}: เปรียบเทียบ ${products[i].name}</h4>`;
+                iterations += `<p><strong>ตรวจสอบ:</strong> ${products[i].rating} > ${maxRating} ?</p>`;
+                
+                if (products[i].rating > maxRating) {
+                    maxRating = products[i].rating;
+                    maxName = products[i].name;
+                    iterations += `<p style="color: green;">✅ <strong>ใช่!</strong> ${products[i].rating} > ${maxRating} (เก่า)</p>`;
+                    iterations += `<p><strong>อัพเดท:</strong> maxRating = ${maxRating}, maxName = "${maxName}"</p>`;
+                } else {
+                    iterations += `<p style="color: red;">❌ <strong>ไม่!</strong> ${products[i].rating} ≤ ${maxRating}</p>`;
+                    iterations += `<p><strong>ไม่เปลี่ยน:</strong> maxRating = ${maxRating}, maxName = "${maxName}"</p>`;
+                }
+                iterations += `</div>`;
+            }
+
+            document.getElementById('iterations').innerHTML = iterations;
+            document.getElementById('step-details').style.display = 'block';
+        }
+
+        function runComplete() {
+            const products = [
+                { name: "Laptop", price: 25000, rating: 4.5 },
+                { name: "Mouse", price: 500, rating: 4.8 },
+                { name: "Keyboard", price: 1500, rating: 4.2 }
+            ];
+
+            let maxRating = products[0].rating;
+            let maxName = products[0].name;
+
+            for (let i = 1; i < products.length; i++) {
+                if (products[i].rating > maxRating) {
+                    maxRating = products[i].rating;
+                    maxName = products[i].name;
+                }
+            }
+
+            document.getElementById('result-display').innerHTML = `
+                <h4>🏆 ผลลัพธ์:</h4>
+                <p><strong>ผลิตภัณฑ์ที่มี rating สูงสุดคือ:</strong> ${maxName}</p>
+                <p><strong>Rating:</strong> ${maxRating} ⭐</p>
+                <p><strong>คำอธิบาย:</strong> Mouse มี rating 4.8 ซึ่งสูงกว่า Laptop (4.5) และ Keyboard (4.2)</p>
+            `;
+            document.getElementById('final-result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

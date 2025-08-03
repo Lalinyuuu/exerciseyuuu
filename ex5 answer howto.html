@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧾 Customer Async Exercise</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      padding: 2rem;
+      max-width: 800px;
+      margin: auto;
+    }
+    h1 { color: #2d3748; }
+    .section { background: #fff; padding: 1.5rem; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); margin-bottom: 1rem; }
+    .code-box, .result-box {
+      background: #edf2f7;
+      padding: 1rem;
+      font-family: monospace;
+      white-space: pre-wrap;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+    button {
+      padding: 0.7rem 1.2rem;
+      background-color: #4299e1;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="section">
+    <h1>Exercise: โหลดข้อมูลลูกค้าแบบ Async</h1>
+    <p><strong>โจทย์:</strong> โหลดข้อมูลลูกค้า → ตะกร้า → คำนวณยอดรวม โดยใช้  <code>.then()</code> และ <code>async/await</code></p>
+    <p>กดปุ่มด้านล่าง</p>
+    <p>กดดูผลลัพธ์ได้ที่ inspect console ด Control (⌃) + Option (⌥) + I  // หรือ กด Ctrl + Shift + I // F12 </p>
+
+    <button onclick="runCustomerFlow()">▶ แบบ .then()</button>
+    <button onclick="runCustomerAsync()">▶ แบบ async/await</button>
+    <div class="result-box" id="output">📤 รอโหลดข้อมูล...</div>
+  </div>
+
+  <div class="section">
+    <h2>🧠 แนวคิด</h2>
+    <ul>
+      <li>ใช้ฟังก์ชัน async ที่ return Promise</li>
+      <li>เขียนต่อเนื่องด้วย <code>.then()</code> หรือ <code>await</code></li>
+      <li>ใช้ <code>.catch()</code> หรือ <code>try-catch</code> จัดการ error</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>📘 เฉลยแบบ Step-by-Step (.then)</h2>
+    <div class="code-box">
+console.log("⏳ กำลังโหลดข้อมูล...");
+getCustomerInfo()
+  .then(function(info) {
+    console.log("📦 ลูกค้า: " + info.name);
+    return getCustomerCart();
+  })
+  .then(function(cart) {
+    const itemList = cart.map(item => item.item).join(", ");
+    console.log("🛒 สินค้าในตะกร้า: " + itemList);
+    return checkCartTotal(cart);
+  })
+  .then(function(totalText) {
+    console.log("✅ " + totalText);
+  })
+  .catch(function(error) {
+    console.log("❌ เกิดข้อผิดพลาด: " + error);
+  });
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>📘 เฉลยแบบ Step-by-Step (async/await)</h2>
+    <div class="code-box">
+async function runAsyncVersion() {
+  try {
+    console.log("⏳ กำลังโหลดข้อมูล...");
+    const info = await getCustomerInfo();
+    console.log("📦 ลูกค้า: " + info.name);
+    const cart = await getCustomerCart();
+    const itemList = cart.map(item => item.item).join(", ");
+    console.log("🛒 สินค้าในตะกร้า: " + itemList);
+    const totalText = await checkCartTotal(cart);
+    console.log("✅ " + totalText);
+  } catch (error) {
+    console.log("❌ เกิดข้อผิดพลาด: " + error);
+  }
+}
+    </div>
+  </div>
+
+  <script>
+    function runCustomerFlow() {
+      console.clear();
+      console.log("⏳ กำลังโหลดข้อมูล...");
+      getCustomerInfo()
+        .then(function(info) {
+          console.log("📦 ลูกค้า: " + info.name);
+          return getCustomerCart();
+        })
+        .then(function(cart) {
+          const itemList = cart.map(item => item.item).join(", ");
+          console.log("🛒 สินค้าในตะกร้า: " + itemList);
+          return checkCartTotal(cart);
+        })
+        .then(function(totalText) {
+          console.log("✅ " + totalText);
+        })
+        .catch(function(error) {
+          console.log("❌ เกิดข้อผิดพลาด: " + error);
+        });
+    }
+
+    async function runCustomerAsync() {
+      console.clear();
+      try {
+        console.log("⏳ กำลังโหลดข้อมูล...");
+        const info = await getCustomerInfo();
+        console.log("📦 ลูกค้า: " + info.name);
+        const cart = await getCustomerCart();
+        const itemList = cart.map(item => item.item).join(", ");
+        console.log("🛒 สินค้าในตะกร้า: " + itemList);
+        const totalText = await checkCartTotal(cart);
+        console.log("✅ " + totalText);
+      } catch (error) {
+        console.log("❌ เกิดข้อผิดพลาด: " + error);
+      }
+    }
+
+    function getCustomerInfo() {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve({ name: "Mina", id: "cus_101" });
+        }, 1000);
+      });
+    }
+
+    function getCustomerCart() {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve([
+            { item: "Laptop", price: 25000 },
+            { item: "Mouse", price: 1200 },
+          ]);
+        }, 1500);
+      });
+    }
+
+    function checkCartTotal(cart) {
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          const total = cart.reduce((sum, item) => sum + item.price, 0);
+          if (total > 0) {
+            resolve("ยอดรวมทั้งหมดคือ " + total + " บาท");
+          } else {
+            reject("ตะกร้าว่างเปล่า");
+          }
+        }, 1000);
+      });
+    }
+  </script>
+</body>
+</html>

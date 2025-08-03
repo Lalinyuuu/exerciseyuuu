@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>โจทย์รวม map + filter + reduce + toFixed</title>
+  <style>
+    body {
+      font-family: "IBM Plex Mono", monospace;
+      background-color: #0f0f1a;
+      color: #cdd6f4;
+      padding: 2rem;
+    }
+    .title {
+      background: #89b4fa;
+      color: #1e1e2e;
+      font-weight: bold;
+      padding: 1rem;
+      font-size: 1.5rem;
+      border-radius: 10px 10px 0 0;
+    }
+    .section {
+      background: #1e1e2e;
+      border-radius: 0 0 10px 10px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .box {
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    .box.problem { background: #181825; border-left: 5px solid #f9e2af; }
+    .box.steps { background: #1e1e2e; border-left: 5px solid #cba6fa; }
+    .step { margin-left: 1rem; }
+    .code-editor {
+      background: #1e1e2e;
+      border: 1px solid #45475a;
+      border-radius: 10px;
+      padding: 1rem;
+      color: #cdd6f4;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .run-button {
+      background: linear-gradient(to right, #a6e3a1, #94e2d5);
+      border: none;
+      padding: 0.5rem 1.2rem;
+      font-weight: bold;
+      font-size: 1rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+      cursor: pointer;
+      color: #1e1e2e;
+      float: right;
+    }
+    .output {
+      background: #11111b;
+      color: #a6e3a1;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 10px;
+      border: 1px solid #89b4fa;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<div class="title">Exercise: รวม map() + filter() + reduce() + toFixed()</div>
+<div class="section">
+  <div class="box problem">
+    <strong>📌 โจทย์:</strong><br>
+    จากข้อมูลลูกค้าใน array <code>customers</code><br>
+    1. กรองเฉพาะลูกค้าที่มี vip เป็น true<br>
+    2. ดึงยอดซื้อ amount ของลูกค้า VIP แต่ละคน<br>
+    3. รวมยอดซื้อทั้งหมด<br>
+    4. แสดงผลลัพธ์ยอดรวมแบบทศนิยม 2 ตำแหน่ง (เช่น "1234.56")<br>
+  </div>
+
+  <div class="box steps">
+    <strong>📝 ขั้นตอน:</strong>
+    <div class="step">➜ ใช้ <code>.filter()</code> เพื่อเลือกเฉพาะ VIP</div>
+    <div class="step">➜ ใช้ <code>.map()</code> เพื่อดึง amount</div>
+    <div class="step">➜ ใช้ <code>.reduce()</code> เพื่อรวมยอด</div>
+    <div class="step">➜ ใช้ <code>.toFixed(2)</code> เพื่อจัดรูปแบบทศนิยม</div>
+  </div>
+
+  <div class="box" style="background:#1e1e2e; border: 1px solid #585b70;">
+    <strong>💻 Code Editor</strong>
+    <button class="run-button" onclick="runVIP()">▶ Run Code</button>
+    <div class="code-editor">
+// ข้อมูลลูกค้า
+const customers = [
+  { name: "Alice", vip: true, amount: 1240.567 },
+  { name: "Bob", vip: false, amount: 970.50 },
+  { name: "Charlie", vip: true, amount: 300.1 },
+  { name: "Diana", vip: true, amount: 880.555 },
+  { name: "Eve", vip: false, amount: 210.0 }
+];
+
+// สรุปยอด VIP
+const total = customers
+  .filter(c => c.vip)
+  .map(c => c.amount)
+  .reduce((sum, amt) => sum + amt, 0)
+  .toFixed(2);
+
+console.log(`Total VIP amount is ${total}`);
+    </div>
+    <div class="output" id="vipResult">
+✨ ผลลัพธ์\n\nกดปุ่ม Run Code เพื่อดูผลลัพธ์
+    </div>
+  </div>
+</div>
+
+<script>
+function runVIP() {
+  const customers = [
+    { name: "Alice", vip: true, amount: 1240.567 },
+    { name: "Bob", vip: false, amount: 970.50 },
+    { name: "Charlie", vip: true, amount: 300.1 },
+    { name: "Diana", vip: true, amount: 880.555 },
+    { name: "Eve", vip: false, amount: 210.0 }
+  ];
+
+  const total = customers
+    .filter(c => c.vip)
+    .map(c => c.amount)
+    .reduce((sum, amt) => sum + amt, 0)
+    .toFixed(2);
+
+  document.getElementById("vipResult").innerText = `✅ Total VIP amount is ${total}`;
+}
+</script>
+
+</body>
+</html>

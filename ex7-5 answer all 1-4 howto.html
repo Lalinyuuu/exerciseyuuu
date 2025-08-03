@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Array Functions Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .exercise {
+            background: #252526;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid #3e3e42;
+        }
+
+        .exercise-header {
+            background: #2d2d30;
+            padding: 15px 20px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-title {
+            color: #4ec9b0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .run-btn {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.3s;
+        }
+
+        .run-btn:hover {
+            background: #1177bb;
+        }
+
+        .exercise-content {
+            padding: 20px;
+        }
+
+        .problem {
+            background: #2d2d30;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f1c40f;
+        }
+
+        .problem h4 {
+            color: #f1c40f;
+            margin-bottom: 8px;
+        }
+
+        .thinking {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+
+        .thinking h4 {
+            color: #3498db;
+            margin-bottom: 8px;
+        }
+
+        .code-editor {
+            background: #1e1e1e;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .line-numbers {
+            color: #858585;
+            margin-right: 15px;
+            user-select: none;
+            float: left;
+            text-align: right;
+            width: 30px;
+        }
+
+        .code-content {
+            margin-left: 45px;
+        }
+
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .number { color: #b5cea8; }
+        .comment { color: #6a9955; font-style: italic; }
+        .function { color: #dcdcaa; }
+        .property { color: #9cdcfe; }
+        .operator { color: #d4d4d4; }
+
+        .output {
+            background: #0f1419;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .output h4 {
+            color: #27ae60;
+            margin-bottom: 8px;
+        }
+
+        .output-content {
+            color: #2ecc71;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .tabs {
+            display: flex;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-right: 1px solid #3e3e42;
+            transition: background 0.3s;
+        }
+
+        .tab:hover {
+            background: #37373d;
+        }
+
+        .tab.active {
+            background: #252526;
+            color: #4ec9b0;
+        }
+
+        .explanation {
+            background: #2d3748;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .explanation h4 {
+            color: #e74c3c;
+            margin-bottom: 8px;
+        }
+
+        .step {
+            margin: 10px 0;
+            padding: 8px 12px;
+            background: #404040;
+            border-radius: 4px;
+            border-left: 3px solid #ffa500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 JavaScript Built-in Array Functions Practice</h1>
+            <p>เรียนรู้การใช้ .reduce(), .filter(), .map() แบบ Interactive</p>
+        </div>
+
+        <!-- Exercise 1 -->
+        <div class="exercise">
+            <div class="exercise-header">
+                <div class="exercise-title">Exercise #1: รวมยอดชำระรวมทุกรายการชำระ</div>
+                <button class="run-btn" onclick="runExercise1()">▶ Run Code</button>
+            </div>
+            <div class="exercise-content">
+                <div class="problem">
+                    <h4>📝 โจทย์:</h4>
+                    <p>ให้เขียนโปรแกรมที่คำนวณยอดรวมทั้งหมดใน Array `bills` โดยใช้ Built-in Function `.reduce()`</p>
+                </div>
+
+                <div class="thinking">
+                    <h4>🧠 วิธีคิด:</h4>
+                    <p>ใช้ `.reduce()` เพื่อวนผ่านแต่ละบิลและรวมค่า `total` ของแต่ละรายการเข้าไปใน accumulator</p>
+                    <div class="step">1. เริ่มต้นด้วย accumulator = 0</div>
+                    <div class="step">2. วน loop ผ่านแต่ละ bill ใน array</div>
+                    <div class="step">3. เอา bill.total บวกเข้าใน accumulator</div>
+                    <div class="step">4. return ค่า accumulator สุดท้าย</div>
+                </div>
+
+                <div class="code-editor">
+                    <div class="line-numbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10</div>
+                    <div class="code-content">
+<span class="keyword">const</span> <span class="property">bills</span> <span class="operator">=</span> [<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"1"</span>, <span class="property">total</span>: <span class="number">20000</span> },<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"2"</span>, <span class="property">total</span>: <span class="number">12298</span> },<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"3"</span>, <span class="property">total</span>: <span class="number">41012</span> }<br>
+];<br><br>
+<span class="keyword">const</span> <span class="property">total</span> <span class="operator">=</span> <span class="property">bills</span>.<span class="function">reduce</span>((<span class="property">sum</span>, <span class="property">bill</span>) <span class="operator">=></span> <span class="property">sum</span> <span class="operator">+</span> <span class="property">bill</span>.<span class="property">total</span>, <span class="number">0</span>);<br>
+<span class="property">console</span>.<span class="function">log</span>(<span class="string">`Total bill transaction is ${total}`</span>);
+                    </div>
+                </div>
+
+                <div class="output" id="output1" style="display: none;">
+                    <h4>📤 ผลลัพธ์:</h4>
+                    <div class="output-content" id="result1"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="exercise">
+            <div class="exercise-header">
+                <div class="exercise-title">Exercise #2: กรองเฉพาะบิลที่มีสมาชิก</div>
+                <button class="run-btn" onclick="runExercise2()">▶ Run Code</button>
+            </div>
+            <div class="exercise-content">
+                <div class="problem">
+                    <h4>📝 โจทย์:</h4>
+                    <p>ให้เขียนโปรแกรมโดยใช้ `.filter()` เพื่อเลือกเฉพาะบิลที่มีข้อมูลสมาชิก (bill.member ไม่เป็น null)</p>
+                </div>
+
+                <div class="thinking">
+                    <h4>🧠 วิธีคิด:</h4>
+                    <p>ใช้ `.filter()` เพื่อตรวจสอบว่า `member` ไม่เป็น null และเก็บบิลนั้นไว้</p>
+                    <div class="step">1. วน loop ผ่านแต่ละ bill ใน array</div>
+                    <div class="step">2. ตรวจสอบว่า bill.member !== null</div>
+                    <div class="step">3. ถ้าเป็น true ให้เก็บ bill นั้นไว้</div>
+                    <div class="step">4. return array ใหม่ที่มีเฉพาะ bill ที่ผ่านเงื่อนไข</div>
+                </div>
+
+                <div class="code-editor">
+                    <div class="line-numbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</div>
+                    <div class="code-content">
+<span class="keyword">const</span> <span class="property">bills</span> <span class="operator">=</span> [<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"1"</span>, <span class="property">total</span>: <span class="number">20000</span>, <span class="property">member</span>: { <span class="property">name</span>: <span class="string">"Mark"</span> } },<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"2"</span>, <span class="property">total</span>: <span class="number">12298</span>, <span class="property">member</span>: <span class="keyword">null</span> },<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"3"</span>, <span class="property">total</span>: <span class="number">41012</span>, <span class="property">member</span>: { <span class="property">name</span>: <span class="string">"Peter"</span> } },<br>
+];<br><br>
+<span class="keyword">const</span> <span class="property">filtered</span> <span class="operator">=</span> <span class="property">bills</span>.<span class="function">filter</span>(<span class="property">bill</span> <span class="operator">=></span> <span class="property">bill</span>.<span class="property">member</span> <span class="operator">!==</span> <span class="keyword">null</span>);<br>
+<span class="property">console</span>.<span class="function">log</span>(<span class="property">filtered</span>);
+                    </div>
+                </div>
+
+                <div class="output" id="output2" style="display: none;">
+                    <h4>📤 ผลลัพธ์:</h4>
+                    <div class="output-content" id="result2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 3 -->
+        <div class="exercise">
+            <div class="exercise-header">
+                <div class="exercise-title">Exercise #3: ดึงชื่อสมาชิก</div>
+                <button class="run-btn" onclick="runExercise3()">▶ Run Code</button>
+            </div>
+            <div class="exercise-content">
+                <div class="problem">
+                    <h4>📝 โจทย์:</h4>
+                    <p>จากบิลที่มีข้อมูลสมาชิก (จากข้อ 2) ให้ใช้ `.map()` เพื่อดึงชื่อสมาชิก</p>
+                </div>
+
+                <div class="thinking">
+                    <h4>🧠 วิธีคิด:</h4>
+                    <p>นำผลลัพธ์จาก `.filter()` มาใช้ `.map()` เพื่อดึงเฉพาะชื่อออกมา</p>
+                    <div class="step">1. ใช้ filtered array จากข้อ 2</div>
+                    <div class="step">2. วน loop ผ่านแต่ละ bill</div>
+                    <div class="step">3. แทนที่ทั้ง bill object ด้วย bill.member.name</div>
+                    <div class="step">4. return array ของชื่อสมาชิก</div>
+                </div>
+
+                <div class="code-editor">
+                    <div class="line-numbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11</div>
+                    <div class="code-content">
+<span class="comment">// ใช้ filtered จากข้อ 2</span><br>
+<span class="keyword">const</span> <span class="property">filtered</span> <span class="operator">=</span> [<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"1"</span>, <span class="property">total</span>: <span class="number">20000</span>, <span class="property">member</span>: { <span class="property">name</span>: <span class="string">"Mark"</span> } },<br>
+&nbsp;&nbsp;{ <span class="property">id</span>: <span class="string">"3"</span>, <span class="property">total</span>: <span class="number">41012</span>, <span class="property">member</span>: { <span class="property">name</span>: <span class="string">"Peter"</span> } }<br>
+];<br><br>
+<span class="keyword">const</span> <span class="property">names</span> <span class="operator">=</span> <span class="property">filtered</span>.<span class="function">map</span>(<span class="property">bill</span> <span class="operator">=></span> <span class="property">bill</span>.<span class="property">member</span>.<span class="property">name</span>);<br>
+<span class="property">console</span>.<span class="function">log</span>(<span class="property">names</span>);
+                    </div>
+                </div>
+
+                <div class="output" id="output3" style="display: none;">
+                    <h4>📤 ผลลัพธ์:</h4>
+                    <div class="output-content" id="result3"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise 4 -->
+        <div class="exercise">
+            <div class="exercise-header">
+                <div class="exercise-title">Exercise #4: นับชื่อสมาชิกที่ไม่ซ้ำกัน</div>
+                <button class="run-btn" onclick="runExercise4()">▶ Run Code</button>
+            </div>
+            <div class="exercise-content">
+                <div class="problem">
+                    <h4>📝 โจทย์:</h4>
+                    <p>จากรายชื่อที่ดึงมา ให้เขียนโปรแกรมนับจำนวนชื่อที่ไม่ซ้ำกัน</p>
+                </div>
+
+                <div class="thinking">
+                    <h4>🧠 วิธีคิด:</h4>
+                    <p>ใช้ `.reduce()` วนชื่อที่ได้จาก `.map()` แล้วเพิ่มชื่อที่ยังไม่อยู่ใน accumulator เท่านั้น</p>
+                    <div class="step">1. เริ่มต้นด้วย accumulator = [] (array ว่าง)</div>
+                    <div class="step">2. วน loop ผ่านแต่ละชื่อ</div>
+                    <div class="step">3. ตรวจสอบว่าชื่อนั้นอยู่ใน accumulator หรือไม่</div>
+                    <div class="step">4. ถ้าไม่อยู่ ให้เพิ่มเข้าไป</div>
+                    <div class="step">5. return array ของชื่อที่ไม่ซ้ำ</div>
+                </div>
+
+                <div class="code-editor">
+                    <div class="line-numbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10</div>
+                    <div class="code-content">
+<span class="comment">// ใช้ names จากข้อ 3</span><br>
+<span class="keyword">const</span> <span class="property">names</span> <span class="operator">=</span> [<span class="string">"Mark"</span>, <span class="string">"Peter"</span>];<br><br>
+<span class="keyword">const</span> <span class="property">uniqueNames</span> <span class="operator">=</span> <span class="property">names</span>.<span class="function">reduce</span>((<span class="property">acc</span>, <span class="property">name</span>) <span class="operator">=></span> {<br>
+&nbsp;&nbsp;<span class="keyword">if</span> (!<span class="property">acc</span>.<span class="function">includes</span>(<span class="property">name</span>)) <span class="property">acc</span>.<span class="function">push</span>(<span class="property">name</span>);<br>
+&nbsp;&nbsp;<span class="keyword">return</span> <span class="property">acc</span>;<br>
+}, []);<br><br>
+<span class="property">console</span>.<span class="function">log</span>(<span class="string">`Unique Members Count: ${uniqueNames.length}`</span>);
+                    </div>
+                </div>
+
+                <div class="output" id="output4" style="display: none;">
+                    <h4>📤 ผลลัพธ์:</h4>
+                    <div class="output-content" id="result4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="exercise">
+            <div class="exercise-header">
+                <div class="exercise-title">🎯 สรุปการใช้ Array Methods</div>
+                <button class="run-btn" onclick="runAllExercises()">▶ Run All</button>
+            </div>
+            <div class="exercise-content">
+                <div class="explanation">
+                    <h4>📚 สรุปความรู้:</h4>
+                    <div class="step"><strong>.reduce():</strong> ใช้เพื่อรวมค่าทั้งหมดเป็นค่าเดียว (เช่น รวมตัวเลข, นับจำนวน)</div>
+                    <div class="step"><strong>.filter():</strong> ใช้เพื่อกรองข้อมูลตามเงื่อนไขที่กำหนด</div>
+                    <div class="step"><strong>.map():</strong> ใช้เพื่อแปลงข้อมูลในแต่ละตำแหน่งของ array</div>
+                    <div class="step"><strong>Method Chaining:</strong> สามารถเชื่อม methods เข้าด้วยกันได้ เช่น .filter().map().reduce()</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runExercise1() {
+            const bills = [
+                { id: "1", total: 20000 },
+                { id: "2", total: 12298 },
+                { id: "3", total: 41012 }
+            ];
+
+            const total = bills.reduce((sum, bill) => sum + bill.total, 0);
+            const result = `Total bill transaction is ${total}`;
+            
+            document.getElementById('output1').style.display = 'block';
+            document.getElementById('result1').textContent = result;
+            
+            console.log(result);
+        }
+
+        function runExercise2() {
+            const bills = [
+                { id: "1", total: 20000, member: { name: "Mark" } },
+                { id: "2", total: 12298, member: null },
+                { id: "3", total: 41012, member: { name: "Peter" } },
+            ];
+
+            const filtered = bills.filter(bill => bill.member !== null);
+            const result = JSON.stringify(filtered, null, 2);
+            
+            document.getElementById('output2').style.display = 'block';
+            document.getElementById('result2').textContent = result;
+            
+            console.log(filtered);
+        }
+
+        function runExercise3() {
+            const filtered = [
+                { id: "1", total: 20000, member: { name: "Mark" } },
+                { id: "3", total: 41012, member: { name: "Peter" } }
+            ];
+
+            const names = filtered.map(bill => bill.member.name);
+            const result = JSON.stringify(names, null, 2);
+            
+            document.getElementById('output3').style.display = 'block';
+            document.getElementById('result3').textContent = result;
+            
+            console.log(names);
+        }
+
+        function runExercise4() {
+            const names = ["Mark", "Peter"];
+
+            const uniqueNames = names.reduce((acc, name) => {
+                if (!acc.includes(name)) acc.push(name);
+                return acc;
+            }, []);
+
+            const result = `Unique Members Count: ${uniqueNames.length}`;
+            
+            document.getElementById('output4').style.display = 'block';
+            document.getElementById('result4').textContent = result;
+            
+            console.log(result);
+        }
+
+        function runAllExercises() {
+            runExercise1();
+            setTimeout(() => runExercise2(), 500);
+            setTimeout(() => runExercise3(), 1000);
+            setTimeout(() => runExercise4(), 1500);
+        }
+    </script>
+</body>
+</html>

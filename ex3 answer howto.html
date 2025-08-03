@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Callback & Higher Order Functions</title>
+    <!-- Editor font -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #4a5568;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        h2 {
+            color: #2d3748;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            margin-top: 30px;
+        }
+        .step {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        /* 🎨 VS Code Style Code Editor */
+        .code-editor {
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+        }
+
+        .code-header {
+            background: #323233;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+            margin-right: 12px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.red { background: #ff5f57; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #28ca42; }
+
+        .code-filename {
+            color: #cccccc;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .code-content {
+            padding: 20px;
+            color: #d4d4d4;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: #569cd6; font-weight: 500; }
+        .string { color: #ce9178; }
+        .number { color: #b5cea8; }
+        .comment { color: #6a9955; font-style: italic; }
+        .function { color: #dcdcaa; }
+        .variable { color: #9cdcfe; }
+        .property { color: #92c5f7; }
+        .bracket { color: #ffd700; }
+        .operator { color: #d4d4d4; }
+
+        /* Line numbers */
+        .code-with-lines {
+            display: flex;
+        }
+
+        .line-numbers {
+            background: #1e1e1e;
+            color: #858585;
+            padding: 20px 0;
+            padding-right: 15px;
+            padding-left: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: right;
+            user-select: none;
+            border-right: 1px solid #3e3e42;
+        }
+
+        .code-lines {
+            flex: 1;
+            padding: 20px;
+            color: #d4d4d4;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Legacy code-block for compatibility */
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            line-height: 1.5;
+            margin: 10px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .highlight {
+            background: #ffd700;
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: #333;
+            font-weight: bold;
+        }
+        .callback {
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .higher-order {
+            background: #fef5e7;
+            border-left: 4px solid #f6ad55;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+        .demo-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .students-table th, .students-table td {
+            border: 1px solid #cbd5e0;
+            padding: 10px;
+            text-align: center;
+        }
+        .students-table th {
+            background: #667eea;
+            color: white;
+        }
+        .qualified {
+            background: #c6f6d5;
+            font-weight: bold;
+        }
+        .not-qualified {
+            background: #fed7d7;
+        }
+        .absent {
+            background: #e2e8f0;
+            color: #718096;
+        }
+        .result-box {
+            background: #e6fffa;
+            border: 2px solid #38b2ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .concept-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Callback Function & Higher Order Function</h1>
+
+        <h2>📋 โจทย์</h2>
+        <div class="step">
+            <p><strong>สถานการณ์:</strong> ห้องเรียนมีนักเรียน แต่ละคนมีข้อมูล name, score, isPresent</p>
+            <p><strong>เกณฑ์ผ่าน:</strong> ห้องจะ "ผ่านเกณฑ์" หากมีนักเรียนที่ <span class="highlight">score > 70 และ isPresent === true อย่างน้อย 4 คน</span></p>
+            
+            <div class="code-editor">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="code-filename">students.js</div>
+                </div>
+                <div class="code-with-lines">
+                    <div class="line-numbers">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+                    <div class="code-lines"><span class="keyword">const</span> <span class="variable">studentsRoom1</span> <span class="operator">=</span> <span class="bracket">[</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"A"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">82</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"B"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">50</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">false</span> <span class="bracket">}</span><span class="operator">,</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"C"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">95</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"D"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">45</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"E"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">74</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"F"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">60</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span>
+  <span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"G"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">85</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span>
+<span class="bracket">]</span><span class="operator">;</span></div>
+                </div>
+            </div>
+        </div>
+
+        <h2>📊 วิเคราะห์ข้อมูลนักเรียน</h2>
+        <table class="students-table">
+            <thead>
+                <tr>
+                    <th>ชื่อ</th>
+                    <th>คะแนน</th>
+                    <th>เข้าเรียน</th>
+                    <th>ผลการประเมิน</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="qualified">
+                    <td>A</td>
+                    <td>82</td>
+                    <td>✅ อยู่</td>
+                    <td>✅ ผ่าน (82 > 70 และอยู่)</td>
+                </tr>
+                <tr class="absent">
+                    <td>B</td>
+                    <td>50</td>
+                    <td>❌ ขาด</td>
+                    <td>❌ ไม่ผ่าน (ขาดเรียน)</td>
+                </tr>
+                <tr class="qualified">
+                    <td>C</td>
+                    <td>95</td>
+                    <td>✅ อยู่</td>
+                    <td>✅ ผ่าน (95 > 70 และอยู่)</td>
+                </tr>
+                <tr class="not-qualified">
+                    <td>D</td>
+                    <td>45</td>
+                    <td>✅ อยู่</td>
+                    <td>❌ ไม่ผ่าน (45 ≤ 70)</td>
+                </tr>
+                <tr class="qualified">
+                    <td>E</td>
+                    <td>74</td>
+                    <td>✅ อยู่</td>
+                    <td>✅ ผ่าน (74 > 70 และอยู่)</td>
+                </tr>
+                <tr class="not-qualified">
+                    <td>F</td>
+                    <td>60</td>
+                    <td>✅ อยู่</td>
+                    <td>❌ ไม่ผ่าน (60 ≤ 70)</td>
+                </tr>
+                <tr class="qualified">
+                    <td>G</td>
+                    <td>85</td>
+                    <td>✅ อยู่</td>
+                    <td>✅ ผ่าน (85 > 70 และอยู่)</td>
+                </tr>
+            </tbody>
+        </table>
+        <p><strong>สรุป:</strong> มีนักเรียนที่ผ่านเกณฑ์ <span class="highlight">4 คน</span> (A, C, E, G) → ห้องนี้ <span class="highlight">ผ่านเกณฑ์</span> ✅</p>
+
+        <div class="concept-box">
+            <h3>🧠 แนวคิดสำคัญ</h3>
+            <p><strong>Callback Function:</strong> ฟังก์ชันที่ถูกส่งเป็น parameter ให้ฟังก์ชันอื่น</p>
+            <p><strong>Higher Order Function:</strong> ฟังก์ชันที่รับ function อื่นเป็น parameter หรือ return function</p>
+        </div>
+
+        <h2>✅ คำตอบที่สมบูรณ์</h2>
+
+        <div class="callback">
+            <h3>1️⃣ Callback Function - ตรวจสอบนักเรียนแต่ละคน</h3>
+            <div class="code-editor">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="code-filename">callback.js</div>
+                </div>
+                <div class="code-with-lines">
+                    <div class="line-numbers">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+                    <div class="code-lines"><span class="comment">// Callback Function: ตรวจสอบว่านักเรียนคนนี้ผ่านเกณฑ์หรือไม่</span>
+<span class="keyword">function</span> <span class="function">isStudentQualified</span><span class="bracket">(</span><span class="variable">student</span><span class="bracket">)</span> <span class="bracket">{</span>
+  <span class="keyword">return</span> <span class="variable">student</span><span class="operator">.</span><span class="property">score</span> <span class="operator">></span> <span class="number">70</span> <span class="operator">&&</span> <span class="variable">student</span><span class="operator">.</span><span class="property">isPresent</span> <span class="operator">===</span> <span class="keyword">true</span><span class="operator">;</span>
+<span class="bracket">}</span>
+
+<span class="comment">// หรือเขียนแบบ Arrow Function</span>
+<span class="keyword">const</span> <span class="variable">isStudentQualified</span> <span class="operator">=</span> <span class="bracket">(</span><span class="variable">student</span><span class="bracket">)</span> <span class="operator">=></span> <span class="bracket">{</span>
+  <span class="keyword">return</span> <span class="variable">student</span><span class="operator">.</span><span class="property">score</span> <span class="operator">></span> <span class="number">70</span> <span class="operator">&&</span> <span class="variable">student</span><span class="operator">.</span><span class="property">isPresent</span> <span class="operator">===</span> <span class="keyword">true</span><span class="operator">;</span>
+<span class="bracket">}</span><span class="operator">;</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="higher-order">
+            <h3>2️⃣ Higher Order Function - ตรวจสอบห้องเรียน</h3>
+            <div class="code-editor">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="code-filename">higherOrder.js</div>
+                </div>
+                <div class="code-with-lines">
+                    <div class="line-numbers">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+                    <div class="code-lines"><span class="comment">// Higher Order Function: รับ callback function เป็น parameter</span>
+<span class="keyword">function</span> <span class="function">checkClassroom</span><span class="bracket">(</span><span class="variable">students</span><span class="operator">,</span> <span class="variable">qualificationCallback</span><span class="bracket">)</span> <span class="bracket">{</span>
+  <span class="keyword">let</span> <span class="variable">qualifiedCount</span> <span class="operator">=</span> <span class="number">0</span><span class="operator">;</span>
+  
+  <span class="comment">// ใช้ callback function ในการตรวจสอบแต่ละคน</span>
+  <span class="keyword">for</span> <span class="bracket">(</span><span class="keyword">let</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span><span class="operator">;</span> <span class="variable">i</span> <span class="operator"><</span> <span class="variable">students</span><span class="operator">.</span><span class="property">length</span><span class="operator">;</span> <span class="variable">i</span><span class="operator">++</span><span class="bracket">)</span> <span class="bracket">{</span>
+    <span class="keyword">if</span> <span class="bracket">(</span><span class="variable">callback</span><span class="bracket">(</span><span class="variable">students</span><span class="bracket">[</span><span class="variable">i</span><span class="bracket">]</span><span class="bracket">)</span><span class="bracket">)</span> <span class="variable">count</span><span class="operator">++</span><span class="operator">;</span>
+  <span class="bracket">}</span>
+  <span class="keyword">return</span> <span class="variable">count</span> <span class="operator">>=</span> <span class="number">4</span><span class="operator">;</span>
+<span class="bracket">}</span>
+
+<span class="comment">// การใช้งาน</span>
+<span class="variable">console</span><span class="operator">.</span><span class="function">log</span><span class="bracket">(</span><span class="function">checkClassroom</span><span class="bracket">(</span><span class="variable">studentsRoom1</span><span class="operator">,</span> <span class="variable">isStudentQualified</span><span class="bracket">)</span><span class="bracket">)</span><span class="operator">;</span> <span class="comment">// true</span></div>
+            </div>
+        </div>
+
+        <h2>🧪 ทดสอบการทำงาน</h2>
+        <div class="demo-section">
+            <button class="btn" onclick="runDemo()">🚀 รันโค้ดจริง</button>
+            <button class="btn" onclick="showStepByStep()">👣 ดูทีละขั้นตอน</button>
+            
+            <div id="result" style="display:none;">
+                <div class="result-box" id="final-result"></div>
+            </div>
+
+            <div id="step-details" style="display:none;">
+                <h3>📝 การทำงานทีละขั้นตอน:</h3>
+                <div id="steps"></div>
+            </div>
+        </div>
+
+        <h2>💡 คำถามท้ายโจทย์</h2>
+        <div class="step">
+            <h3>❓ ฟังก์ชันใดคือ Callback? / Higher Order?</h3>
+            <div class="callback">
+                <h4>🔹 Callback Function:</h4>
+                <p><strong><code>isStudentQualified</code></strong> - เพราะถูกส่งเป็น parameter ให้ฟังก์ชันอื่น</p>
+            </div>
+            <div class="higher-order">
+                <h4>🔸 Higher Order Function:</h4>
+                <p><strong><code>checkClassroom</code></strong> - เพราะรับ function (<code>callback</code>) เป็น parameter</p>
+            </div>
+        </div>
+
+        <h2>🔄 ตัวอย่างอื่น ๆ</h2>
+        <div class="step">
+            <h3>Built-in Higher Order Functions ที่คุณรู้จัก:</h3>
+            <div class="code-editor">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="code-filename">builtInExamples.js</div>
+                </div>
+                <div class="code-with-lines">
+                    <div class="line-numbers">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+                    <div class="code-lines"><span class="comment">// Array.filter() เป็น Higher Order Function</span>
+<span class="comment">// โดยรับ callback function เป็น parameter</span>
+<span class="keyword">const</span> <span class="variable">numbers</span> <span class="operator">=</span> <span class="bracket">[</span><span class="number">1</span><span class="operator">,</span> <span class="number">2</span><span class="operator">,</span> <span class="number">3</span><span class="operator">,</span> <span class="number">4</span><span class="operator">,</span> <span class="number">5</span><span class="bracket">]</span><span class="operator">;</span>
+<span class="keyword">const</span> <span class="variable">evenNumbers</span> <span class="operator">=</span> <span class="variable">numbers</span><span class="operator">.</span><span class="function">filter</span><span class="bracket">(</span><span class="variable">num</span> <span class="operator">=></span> <span class="variable">num</span> <span class="operator">%</span> <span class="number">2</span> <span class="operator">===</span> <span class="number">0</span><span class="bracket">)</span><span class="operator">;</span>
+<span class="comment">//                           ↑ callback function</span>
+
+<span class="comment">// Array.map() เป็น Higher Order Function</span>
+<span class="keyword">const</span> <span class="variable">doubled</span> <span class="operator">=</span> <span class="variable">numbers</span><span class="operator">.</span><span class="function">map</span><span class="bracket">(</span><span class="variable">num</span> <span class="operator">=></span> <span class="variable">num</span> <span class="operator">*</span> <span class="number">2</span><span class="bracket">)</span><span class="operator">;</span>
+<span class="comment">//                      ↑ callback function</span>
+
+<span class="comment">// Array.find() เป็น Higher Order Function</span>
+<span class="keyword">const</span> <span class="variable">found</span> <span class="operator">=</span> <span class="variable">numbers</span><span class="operator">.</span><span class="function">find</span><span class="bracket">(</span><span class="variable">num</span> <span class="operator">=></span> <span class="variable">num</span> <span class="operator">></span> <span class="number">3</span><span class="bracket">)</span><span class="operator">;</span>
+<span class="comment">//                     ↑ callback function</span></div>
+                </div>
+            </div>
+        </div>
+
+        <h2>🎯 สรุป Pattern</h2>
+        <div class="concept-box">
+            <h3>📝 รูปแบบมาตรฐาน:</h3>
+            <div class="code-editor">
+                <div class="code-header">
+                    <div class="code-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div class="code-filename">pattern.js</div>
+                </div>
+                <div class="code-with-lines">
+                    <div class="line-numbers">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+                    <div class="code-lines"><span class="comment">// 1. สร้าง Callback Function (ทำงานกับข้อมูลชิ้นเดียว)</span>
+<span class="keyword">const</span> <span class="variable">callbackFunction</span> <span class="operator">=</span> <span class="bracket">(</span><span class="variable">item</span><span class="bracket">)</span> <span class="operator">=></span> <span class="bracket">{</span>
+  <span class="comment">// logic สำหรับตรวจสอบ item</span>
+  <span class="keyword">return</span> <span class="keyword">true</span><span class="operator">/</span><span class="keyword">false</span><span class="operator">;</span>
+<span class="bracket">}</span><span class="operator">;</span>
+
+<span class="comment">// 2. สร้าง Higher Order Function (ใช้ callback กับทั้ง array)</span>
+<span class="keyword">function</span> <span class="function">higherOrderFunction</span><span class="bracket">(</span><span class="variable">array</span><span class="operator">,</span> <span class="variable">callback</span><span class="bracket">)</span> <span class="bracket">{</span>
+  <span class="comment">// ใช้ loop กับ array</span>
+  <span class="keyword">for</span> <span class="bracket">(</span><span class="keyword">let</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span><span class="operator">;</span> <span class="variable">i</span> <span class="operator"><</span> <span class="variable">array</span><span class="operator">.</span><span class="property">length</span><span class="operator">;</span> <span class="variable">i</span><span class="operator">++</span><span class="bracket">)</span> <span class="bracket">{</span>
+    <span class="variable">callback</span><span class="bracket">(</span><span class="variable">array</span><span class="bracket">[</span><span class="variable">i</span><span class="bracket">]</span><span class="bracket">)</span><span class="operator">;</span> <span class="comment">// เรียกใช้ callback</span>
+  <span class="bracket">}</span>
+  <span class="comment">// return ผลลัพธ์</span>
+<span class="bracket">}</span>
+
+<span class="comment">// 3. เรียกใช้</span>
+<span class="function">higherOrderFunction</span><span class="bracket">(</span><span class="variable">data</span><span class="operator">,</span> <span class="variable">callbackFunction</span><span class="bracket">)</span><span class="operator">;</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const studentsRoom1 = [
+            { name: "A", score: 82, isPresent: true },
+            { name: "B", score: 50, isPresent: false },
+            { name: "C", score: 95, isPresent: true },
+            { name: "D", score: 45, isPresent: true },
+            { name: "E", score: 74, isPresent: true },
+            { name: "F", score: 60, isPresent: true },
+            { name: "G", score: 85, isPresent: true }
+        ];
+
+        const isStudentQualified = (student) => student.score > 70 && student.isPresent;
+
+        function checkClassroom(students, callback) {
+            let count = 0;
+            for (let i = 0; i < students.length; i++) {
+                if (callback(students[i])) count++;
+            }
+            return count >= 4;
+        }
+
+        function runDemo() {
+            const result = checkClassroom(studentsRoom1, isStudentQualified);
+            
+            document.getElementById('final-result').innerHTML = `
+                <h4>🎉 ผลลัพธ์:</h4>
+                <p style="font-size: 1.5em; font-weight: bold; color: ${result ? 'green' : 'red'};">
+                    ห้องเรียนนี้${result ? 'ผ่าน' : 'ไม่ผ่าน'}เกณฑ์ (${result})
+                </p>
+                <p>มีนักเรียนที่ผ่านเกณฑ์: A, C, E, G = 4 คน ≥ 4 คน</p>
+            `;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        function showStepByStep() {
+            let steps = '';
+            let count = 0;
+            
+            for (let i = 0; i < studentsRoom1.length; i++) {
+                const student = studentsRoom1[i];
+                const qualified = isStudentQualified(student);
+                
+                steps += `<div class="step">`;
+                steps += `<h4>👤 ${student.name}: คะแนน ${student.score}, ${student.isPresent ? 'อยู่' : 'ขาด'}</h4>`;
+                steps += `<p><strong>เรียก callback:</strong> isStudentQualified({name: "${student.name}", score: ${student.score}, isPresent: ${student.isPresent}})</p>`;
+                steps += `<p><strong>ตรวจสอบ:</strong> ${student.score} > 70 && ${student.isPresent} = ${qualified}</p>`;
+                
+                if (qualified) {
+                    count++;
+                    steps += `<p style="color: green;">✅ ผ่าน! (จำนวนรวม: ${count} คน)</p>`;
+                } else {
+                    steps += `<p style="color: red;">❌ ไม่ผ่าน (จำนวนรวม: ${count} คน)</p>`;
+                }
+                steps += `</div>`;
+            }
+
+            steps += `<div class="result-box">`;
+            steps += `<h4>🏁 สรุป:</h4>`;
+            steps += `<p>จำนวนนักเรียนที่ผ่าน: ${count} คน</p>`;
+            steps += `<p>เกณฑ์: อย่างน้อย 4 คน</p>`;
+            steps += `<p><strong>ผลลัพธ์: ${count >= 4 ? 'ผ่าน ✅' : 'ไม่ผ่าน ❌'}</strong></p>`;
+            steps += `</div>`;
+
+            document.getElementById('steps').innerHTML = steps;
+            document.getElementById('step-details').style.display = 'block';
+        }
+    </script>
+</body>
+</html><span class="keyword">for</span> <span class="bracket">(</span>
+<span class="keyword">let</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span><span class="operator">;</span> 
+<span class="variable">i</span> <span class="operator">&lt;</span> 
+<span class="variable">students</span><span class="operator">.</span><span class="property">length</span><span class="operator">;</span> 
+<span class="variable">i</span><span class="operator">++</span>
+<span class="bracket">)</span> <span class="bracket">{</span><br>
+&nbsp;&nbsp;<span class="keyword">if</span> <span class="bracket">(</span><span class="variable">qualificationCallback</span><span class="bracket">(</span><span class="variable">students</span><span class="bracket">[</span><span class="variable">i</span><span class="bracket">]</span><span class="bracket">)</span><span class="bracket">)</span> <span class="bracket">{</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">qualifiedCount</span><span class="operator">++</span><span class="operator">;</span><br>
+&nbsp;&nbsp;<span class="bracket">}</span><br>
+<span class="bracket">}</span><br><br>
+
+<span class="comment">// ห้องผ่านถ้ามีนักเรียนผ่านเกณฑ์อย่างน้อย 4 คน</span><br>
+<span class="keyword">return</span> <span class="variable">qualifiedCount</span> <span class="operator">&gt;=</span> <span class="number">4</span><span class="operator">;</span><br>
+
+        <h3>3️⃣ การใช้งาน</h3>
+        <div class="code-editor">
+            <div class="code-header">
+                <div class="code-dots">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                </div>
+                <div class="code-filename">main.js</div>
+            </div>
+            <div class="code-with-lines">
+                <div class="line-numbers">1
+2
+3
+4
+5
+6</div>
+                <div class="code-lines"><span class="comment">// เรียกใช้ Higher Order Function พร้อม Callback</span>
+<span class="keyword">const</span> <span class="variable">roomPassed</span> <span class="operator">=</span> <span class="function">checkClassroom</span><span class="bracket">(</span><span class="variable">studentsRoom1</span><span class="operator">,</span> <span class="variable">isStudentQualified</span><span class="bracket">)</span><span class="operator">;</span>
+<span class="variable">console</span><span class="operator">.</span><span class="function">log</span><span class="bracket">(</span><span class="variable">roomPassed</span><span class="bracket">)</span><span class="operator">;</span> <span class="comment">// true</span>
+
+<span class="comment">// อธิบาย: checkClassroom เป็น Higher Order Function</span>
+<span class="comment">//         isStudentQualified เป็น Callback Function</span></div>
+            </div>
+        </div>
+
+        <h3>🎯 คำตอบสั้น ๆ</h3>
+        <div class="code-editor">
+            <div class="code-header">
+                <div class="code-dots">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                </div>
+                <div class="code-filename">solution.js</div>
+            </div>
+            <div class="code-with-lines">
+                <div class="line-numbers">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<div class="code-lines">
+    <span class="comment">// ทั้งหมดในที่เดียว</span><br>
+    <span class="keyword">const</span> <span class="variable">studentsRoom1</span> <span class="operator">=</span> <span class="bracket">[</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"A"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">82</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"B"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">50</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">false</span> <span class="bracket">}</span><span class="operator">,</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"C"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">95</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"D"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">45</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"E"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">74</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"F"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">60</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><span class="operator">,</span><br>
+    &nbsp;&nbsp;<span class="bracket">{</span> <span class="property">name</span><span class="operator">:</span> <span class="string">"G"</span><span class="operator">,</span> <span class="property">score</span><span class="operator">:</span> <span class="number">85</span><span class="operator">,</span> <span class="property">isPresent</span><span class="operator">:</span> <span class="keyword">true</span> <span class="bracket">}</span><br>
+    <span class="bracket">]</span><span class="operator">;</span><br><br>
+    
+    <span class="comment">// Callback Function</span><br>
+    <span class="keyword">const</span> <span class="variable">isStudentQualified</span> <span class="operator">=</span> <span class="bracket">(</span><span class="variable">student</span><span class="bracket">)</span> <span class="operator">=></span> <span class="variable">student</span><span class="operator">.</span><span class="property">score</span> <span class="operator">&gt;</span> <span class="number">70</span> <span class="operator">&amp;&amp;</span> <span class="variable">student</span><span class="operator">.</span><span class="property">isPresent</span><span class="operator">;</span><br><br>
+    
+    <span class="comment">// Higher Order Function</span><br>
+    <span class="keyword">function</span> <span class="function">checkClassroom</span><span class="bracket">(</span><span class="variable">students</span><span class="operator">,</span> <span class="variable">callback</span><span class="bracket">)</span> <span class="bracket">{</span><br>
+    &nbsp;&nbsp;<span class="keyword">let</span> <span class="variable">count</span> <span class="operator">=</span> <span class="number">0</span><span class="operator">;</span><br>
+    &nbsp;&nbsp;<span class="keyword">for</span> <span class="bracket">(</span><span class="keyword">let</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span><span class="operator">;</span> <span class="variable">i</span> <span class="operator">&lt;</span> <span class="variable">students</span><span class="operator">.</span><span class="property">length</span><span class="operator">;</span> <span class="variable">i</span><span class="operator">++</span><span class="bracket">)</span> <span class="bracket">{</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> <span class="bracket">(</span><span class="variable">callback</span><span class="bracket">(</span><span class="variable">students</span><span class="bracket">[</span><span class="variable">i</span><span class="bracket">]</span><span class="bracket">)</span><span class="bracket">)</span> <span class="variable">count</span><span class="operator">++</span><span class="operator">;</span><br>
+    &nbsp;&nbsp;<span class="bracket">}</span><br>
+    &nbsp;&nbsp;<span class="keyword">return</span> <span class="variable">count</span> <span class="operator">&gt;=</span> <span class="number">4</span><span class="operator">;</span><br>
+    <span class="bracket">}</span><br><br>
+    
+    <span class="comment">// การใช้งาน</span><br>
+    <span class="variable">console</span><span class="operator">.</span><span class="function">log</span><span class="bracket">(</span><span class="function">checkClassroom</span><span class="bracket">(</span><span class="variable">studentsRoom1</span><span class="operator">,</span> <span class="variable">isStudentQualified</span><span class="bracket">)</span><span class="bracket">)</span><span class="operator">;</span> <span class="comment">// true</span>
+    </div>

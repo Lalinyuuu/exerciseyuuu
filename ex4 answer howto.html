@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>🚨 Async Function พร้อม Error Handling</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: #333;
+            max-width: 960px;
+            margin: auto;
+            padding: 30px;
+        }
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        h1 {
+            text-align: center;
+            color: #2d3748;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section h2 {
+            color: #4299e1;
+            margin-bottom: 10px;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        .highlight {
+            background: #fbd38d;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🚨 Async Function + Error Handling</h1>
+
+    <div class="section">
+        <h2>✅ โจทย์</h2>
+        <p>เขียน <code>async function</code> ที่มี <code>try...catch</code> เพื่อจัดการข้อผิดพลาด</p>
+        <ul>
+            <li>หากเกิด error ให้แสดงข้อความ "Something went wrong"</li>
+            <li>และ return คำว่า "❌ Failed"</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>💡 แนวคิด</h2>
+        <ul>
+            <li>ใช้ <span class="highlight">async</span> เพื่อรองรับ await</li>
+            <li>ใช้ <span class="highlight">Promise.reject()</span> เพื่อจำลอง error</li>
+            <li>ใช้ <span class="highlight">try-catch</span> เพื่อป้องกันการล่ม</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>📦 โครงสร้าง</h2>
+        <div class="code-block">
+async function safeFunction() {
+  try {
+    // โค้ดที่อาจ error
+  } catch (err) {
+    // จัดการ error
+  }
+}
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>✅ โค้ดคำตอบที่สมบูรณ์</h2>
+        <div class="code-block">
+async function safeFunction() {
+  try {
+    await Promise.reject("เกิดข้อผิดพลาด"); // จำลอง error
+    return "✅ Success";
+  } catch (error) {
+    console.log("Something went wrong");
+    return "❌ Failed";
+  }
+}
+
+safeFunction().then(result => console.log(result));
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🧪 ผลลัพธ์ที่ได้จาก console</h2>
+        <div class="code-block">
+Something went wrong
+❌ Failed
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>⚠️ กับดักที่พบบ่อย</h2>
+        <ul>
+            <li>ลืม <code>await</code> ทำให้ error ไม่เกิดจริง</li>
+            <li>เขียน catch ไม่ถูกตำแหน่ง → console ไม่แสดง</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>🧠 สรุปจำง่าย</h2>
+        <ul>
+            <li><span class="highlight">async</span> = ทำให้ function ใช้ await ได้</li>
+            <li><span class="highlight">try-catch</span> = ดัก error ไม่ให้แอปพัง</li>
+            <li><span class="highlight">Promise.reject()</span> = ใช้จำลองความผิดพลาดได้ดีตอนฝึก</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>
